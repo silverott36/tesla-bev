@@ -1,0 +1,18 @@
+#!/bin/zsh
+set -eu
+base="${0:A:h}"
+envdir="$base/.venv"
+if [[ ! -x "$envdir/bin/python" || ! -f "$envdir/.replay-ready" ]]; then
+    if [[ ! -f "$envdir/.replay-ready" ]]; then
+        if ! command -v uv >/dev/null; then
+            print -u2 'Install uv or follow the manual setup in README.md.'
+            exit 1
+        fi
+        if [[ ! -x "$envdir/bin/python" ]]; then
+            uv venv --python 3.12 "$envdir"
+        fi
+        uv pip install --python "$envdir/bin/python" -r "$base/requirements.txt"
+        touch "$envdir/.replay-ready"
+    fi
+fi
+exec "$envdir/bin/python" -B "$base/replay.py" "$@"
